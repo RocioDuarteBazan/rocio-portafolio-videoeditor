@@ -1,0 +1,1 @@
+Portfolio de Rocío Duarte. Abrí index.html en Chrome. Requiere conexión a internet para cargar videos e imágenes alojados en Cloudinary.
