@@ -1655,6 +1655,88 @@ body{background:var(--paper)}
   .project-card { min-height: 220px !important; }
 }
 
+
+
+/* FIX MOBILE MODAL: keep the player inside its own layout box so it never
+   overlaps the project title/description on narrow screens. */
+@media (max-width: 700px) {
+  .modal-content {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    max-height: 88dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+  .modal-titlebar {
+    position: sticky !important;
+    top: 0 !important;
+    flex: 0 0 auto !important;
+  }
+  .modal-video-wrap {
+    position: relative !important;
+    display: block !important;
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    max-height: 50dvh !important;
+    width: 100% !important;
+    aspect-ratio: 16 / 9 !important;
+    margin: 0 auto !important;
+    overflow: hidden !important;
+    isolation: isolate !important;
+  }
+  .modal-video-wrap[data-orientation="vertical"] {
+    width: min(58vw, 300px) !important;
+    height: min(50dvh, 500px) !important;
+    max-height: 50dvh !important;
+    aspect-ratio: 9 / 16 !important;
+    margin: 0 auto !important;
+  }
+  /* Keep the play instruction in a reserved strip above the native player.
+     The video must not cover the hint while it is waiting for user input. */
+  .modal-video-wrap .video-play-hint {
+    position: absolute !important;
+    z-index: 4 !important;
+    top: 0 !important; left: 0 !important; right: 0 !important;
+    display: block !important;
+    min-height: 42px !important;
+    box-sizing: border-box !important;
+    padding: 11px 12px !important;
+    margin: 0 !important;
+    text-align: center !important;
+    background: rgba(255,255,255,.96) !important;
+    color: #49345f !important;
+  }
+  .modal-video-wrap video,
+  .modal-video-wrap iframe {
+    position: absolute !important;
+    top: 42px !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: calc(100% - 42px) !important;
+    max-width: 100% !important;
+    max-height: calc(100% - 42px) !important;
+    object-fit: contain !important;
+    border: 0 !important;
+  }
+  .modal-video-wrap.is-playing video,
+  .modal-video-wrap.is-playing iframe {
+    top: 0 !important; bottom: 0 !important;
+    height: 100% !important; max-height: 100% !important;
+  }
+  .modal-video-wrap.is-playing .video-play-hint { display: none !important; }
+  .modal-video-wrap video[hidden],
+  .modal-video-wrap iframe[hidden] { display: none !important; }
+  .modal-info {
+    position: relative !important;
+    z-index: 1 !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    background: var(--violet, #6B3FA0) !important;
+  }
+}
+
 </style>
   <link rel="icon" type="image/png" sizes="512x512" href="favicon.png?v=2">
   <link rel="shortcut icon" href="favicon.ico?v=2">
@@ -2836,6 +2918,13 @@ const modalVideo = document.getElementById("modalVideo");
 const modalVideoWrap = document.getElementById("modalVideoWrap");
 const modalClose = document.getElementById("modalClose");
 
+modalVideo.addEventListener("playing", () => {
+  const hint = document.getElementById("videoPlayHint");
+  modalVideoWrap.classList.add("is-playing");
+  hint.hidden = true;
+  hint.style.display = "none";
+});
+
 function openModal(project) {
   document.getElementById("modalCategory").textContent = CATEGORY_LABELS[project.category];
   document.getElementById("modalTitle").textContent = project.title;
@@ -2849,6 +2938,8 @@ function openModal(project) {
   const videoPlayHint = document.getElementById("videoPlayHint");
   const youtubeFallback = document.getElementById("youtubeFallback");
   videoPlayHint.hidden = true;
+  videoPlayHint.style.display = "none";
+  modalVideoWrap.classList.remove("is-playing");
   youtubeFallback.hidden = true;
   youtubeFallback.removeAttribute("href");
   modalVideo.pause();
@@ -2861,15 +2952,23 @@ function openModal(project) {
     const videoId = project.video.split("/embed/")[1].split(/[?&]/)[0];
     youtubeFallback.href = "https://www.youtube.com/watch?v=" + videoId;
     youtubeFallback.hidden = false;
-    videoPlayHint.textContent = "Este video se reproduce directamente en YouTube.";
+    videoPlayHint.textContent = document.documentElement.lang === "en"
+      ? "This video opens directly on YouTube."
+      : "Este video se reproduce directamente en YouTube.";
     videoPlayHint.hidden = false;
+    videoPlayHint.style.display = "block";
   } else if (project.video && project.video.includes("player.cloudinary.com/embed/")) {
     // Keep Cloudinary's official player: public IDs do not always map safely
     // to a guessed .mp4 delivery URL (which can produce a 0:00 player).
     modalFrame.src = project.video + "&autoplay=1";
     modalFrame.hidden = false;
   } else if (project.video) {
+    // Keep the play instruction visible above the native player until playback starts.
+    videoPlayHint.textContent = document.documentElement.lang === "en"
+      ? "Tap the ▶ button to play the video."
+      : "Tocá el botón ▶ para reproducir el video.";
     videoPlayHint.hidden = false;
+    videoPlayHint.style.display = "block";
     modalVideo.poster = project.thumbnail || "";
     modalVideo.src = project.video;
     modalVideo.hidden = false;
@@ -3140,17 +3239,17 @@ document.addEventListener("DOMContentLoaded", () => {
     ["Nuevos proyectos próximamente en esta categoría.","New projects coming soon in this category."],
     ["Próximamente ejemplos de podcast & streaming.","Podcast and streaming examples coming soon."],
     ["Próximamente ejemplos horizontales.","Horizontal video examples coming soon."],
-    ["Entendemos objetivo, tono y plataforma.","We define the goal, tone, and platform."],
-    ["Identifico los mejores momentos y el hook.","I identify the strongest moments and the hook."],
-    ["Ritmo, subtítulos, sonido y color.","Pacing, captions, sound, and color."],
-    ["Ajustes finales y entrega en el formato que necesites.","Final adjustments and delivery in the format you need."],
+    ["We define the goal, tone, and platform.","Entendemos objetivo, tono y plataforma."],
+    ["I identify the strongest moments and the hook.","Identifico los mejores momentos y el hook."],
+    ["Pacing, captions, sound, and color.","Ritmo, subtítulos, sonido y color."],
+    ["Final adjustments and delivery in the format you need.","Ajustes finales y entrega en el formato que necesites."],
     ["Esta tarjeta es una referencia de organización; falta incorporar el video y su portada definitivos.","This card is a structural placeholder; the final video and thumbnail still need to be added."],
-    ["Reels, TikToks y Shorts con ritmo, hooks y storytelling pensado para redes.","Reels, TikToks, and Shorts with pacing, hooks, and storytelling made for social media."],
-    ["Contenido claro y dinámico que retiene atención sin perder valor educativo.","Clear, dynamic content that holds attention without losing its educational value."],
-    ["Piezas de marca y producto con estética cuidada y foco en conversión.","Brand and product videos with a considered visual style and a focus on conversion."],
-    ["Transformo contenido largo en clips cortos listos para publicar.","I turn long-form content into short clips ready to publish."],
-    ["Adaptación de ideas y material audiovisual a piezas verticales listas para redes.","Adapting ideas and audiovisual material into vertical content ready for social media."],
-    ["Selección","Selection"],["Edición","Editing"],["Entrega","Delivery"],
+    ["Reels, TikToks, and Shorts with pacing, hooks, and storytelling made for social media.","Reels, TikToks y Shorts con ritmo, hooks y storytelling pensado para redes."],
+    ["Clear, dynamic content that holds attention without losing its educational value.","Contenido claro y dinámico que retiene atención sin perder valor educativo."],
+    ["Brand and product videos with a considered visual style and a focus on conversion.","Piezas de marca y producto con estética cuidada y foco en conversión."],
+    ["I turn long-form content into short clips ready to publish.","Transformo contenido largo en clips cortos listos para publicar."],
+    ["Adapting ideas and audiovisual material into vertical content ready for social media.","Adaptación de ideas y material audiovisual a piezas verticales listas para redes."],
+    ["Selection","Selección"],["Editing","Edición"],["Delivery","Entrega"],
     ["Ver detalles del proyecto:","View project details:"],["Ver clip:","View clip:"],
     ["Todos los proyectos","All projects"],["Nuevos proyectos próximamente en esta categoría.","New projects coming soon in this category."],
     ["Make up process","Proceso de maquillaje"],
@@ -3202,16 +3301,16 @@ document.addEventListener("DOMContentLoaded", () => {
     ["Edición pensada para cada plataforma y formato.","Editing tailored to every platform and format."],
     ["Ver todos los proyectos","View all projects"],
     ["Ver menos proyectos","View fewer projects"],
-    ["Coaching y desarrollo personal","Coaching & Personal Growth"],
-    ["Psicología y psicopedagogía","Psychology & Psychopedagogy"],
-    ["Arquitectura y contabilidad","Architecture & Accounting"],
-    ["Comunicación política y actualidad","Political Communication & Current Affairs"],
-    ["Belleza · maquillaje y pestañas","Beauty · Makeup & Lashes"],
-    ["Marroquinería · carteras y accesorios","Leather goods · Handbags & Accessories"],
-    ["Servicios institucionales","Institutional Services"],
-    ["Armería · productos y equipamiento","Outdoor & Sporting Goods"],
-    ["Servicios automotores","Automotive Services"],
-    ["Bienestar · recomendación de producto","Wellness · Product Recommendation"],
+    ["Coaching & Personal Growth","Coaching y desarrollo personal"],
+    ["Psychology & Psychopedagogy","Psicología y psicopedagogía"],
+    ["Architecture & Accounting","Arquitectura y contabilidad"],
+    ["Political Communication & Current Affairs","Comunicación política y actualidad"],
+    ["Beauty · Makeup & Lashes","Belleza · maquillaje y pestañas"],
+    ["Leather goods · Handbags & Accessories","Marroquinería · carteras y accesorios"],
+    ["Institutional Services","Servicios institucionales"],
+    ["Outdoor & Sporting Goods","Armería · productos y equipamiento"],
+    ["Automotive Services","Servicios automotores"],
+    ["Wellness · Product Recommendation","Bienestar · recomendación de producto"],
     ["Backpack campaign","Campaña de mochilas"],
     ["Bags","Bolsos"],
     ["Backpacks · New collection","Mochilas · Nueva colección"],
@@ -3312,24 +3411,30 @@ document.addEventListener("DOMContentLoaded", () => {
     applyLanguage(button.dataset.language);
   }, true);
 
-  const observer = new MutationObserver(records => {
-    records.forEach(record => record.addedNodes.forEach(node => {
-      if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE) {
-        rememberNode(node);
+  function translateAddedNode(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      rememberNode(node);
+      const original = originalText.get(node);
+      if (original === undefined) return;
+      const trimmed = original.trim();
+      if (!trimmed) return;
+      if (activeLanguage === "es") {
+        const spanish = enToEs.get(trimmed);
+        node.nodeValue = spanish ? original.replace(trimmed, spanish) : original;
+      } else {
+        node.nodeValue = translateFromSpanish(original, "en");
       }
-    }));
-    if (activeLanguage === "en") {
-      records.forEach(record => record.addedNodes.forEach(node => {
-        if (node.nodeType === Node.ELEMENT_NODE) {
-          const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
-          while (walker.nextNode()) {
-            const textNode = walker.currentNode;
-            const original = originalText.get(textNode);
-            if (original !== undefined) textNode.nodeValue = translateFromSpanish(original, "en");
-          }
-        }
-      }));
+      return;
     }
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      rememberNode(node);
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) translateAddedNode(walker.currentNode);
+    }
+  }
+
+  const observer = new MutationObserver(records => {
+    records.forEach(record => record.addedNodes.forEach(translateAddedNode));
   });
   observer.observe(document.body, {childList:true,subtree:true});
 
