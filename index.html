@@ -1538,6 +1538,123 @@ body{background:var(--paper)}
 
 .video-play-hint{margin:0;padding:10px 14px;text-align:center;font-size:13px;color:var(--gray-dark);background:rgba(255,255,255,.92)}
 .category-subhead{grid-column:1/-1;margin:28px 0 2px;padding-bottom:8px;border-bottom:1px solid rgba(130,100,170,.18)}
+
+
+/* ============================================================
+   MOBILE / TABLET REFINEMENT — Dec 2026
+   Keeps the approved desktop design intact.
+   ============================================================ */
+@media (max-width: 860px) {
+  .navbar { z-index: 1500 !important; transform: none !important; }
+  .navbar.nav-hidden { transform: none !important; }
+  .nav-inner { min-height: 76px; height: auto; }
+  .nav-links {
+    position: fixed !important;
+    top: calc(76px + env(safe-area-inset-top, 0px)) !important;
+    left: 12px !important; right: 12px !important; bottom: auto !important;
+    max-height: calc(100dvh - 96px - env(safe-area-inset-top, 0px)) !important;
+    overflow-y: auto !important;
+    padding: 22px !important;
+    gap: 18px !important;
+    border: 1px solid rgba(75,55,119,.18);
+    border-radius: 18px;
+    background: rgba(246,241,251,.98) !important;
+    box-shadow: 0 18px 48px rgba(42,26,74,.2);
+    transform: translateY(-10px) !important;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .22s ease, transform .22s ease, visibility .22s ease !important;
+    z-index: 1499;
+  }
+  .nav-links.open {
+    transform: translateY(0) !important;
+    opacity: 1; visibility: visible; pointer-events: auto;
+  }
+  .nav-links a { color: #2A1A4A !important; font-size: 15px !important; padding: 8px 2px; }
+  .nav-links .nav-cta { align-self: stretch; text-align: center; color: #fff !important; }
+  .nav-toggle { position: relative; z-index: 1501; touch-action: manipulation; }
+  .language-switch { z-index: 1501 !important; }
+  body.mobile-menu-open { overflow: hidden; }
+}
+
+@media (max-width: 700px) {
+  .hero { min-height: auto !important; padding: 118px 0 54px !important; overflow: hidden; }
+  .hero .cover { width: 100%; }
+  .cover-title {
+    display: flex !important; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; white-space: normal !important;
+    width: 100%; margin: 12px auto 0 !important; gap: 5px !important;
+    font-size: clamp(29px, 8vw, 43px) !important; line-height: 1.08 !important;
+  }
+  .cover-title .script { font-size: .62em !important; transform: rotate(-5deg); }
+  .cover-role { text-align: center; margin: 8px auto 20px !important; }
+  .cover-stage {
+    display: flex !important; flex-direction: column !important;
+    align-items: center !important; justify-content: flex-start !important;
+    gap: 14px; width: min(100% - 32px, 430px) !important;
+    margin: 0 auto !important; padding: 0 !important;
+  }
+  .card-bio, .card-skills {
+    position: relative !important; inset: auto !important; order: 0;
+    width: 100% !important; max-width: none !important; margin: 0 !important;
+    transform: none !important; animation: none !important;
+  }
+  .cover-photo {
+    order: 1; width: min(82vw, 340px) !important; height: auto !important;
+    max-height: 470px; object-fit: contain; margin: 0 auto !important;
+  }
+  .cover-stage .deco, .star-sticker, .rec, .dock { display: none !important; }
+  .about-cut, .cover-cut { max-width: 100%; }
+  .work-grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; gap: 12px !important; }
+  .project-card { min-width: 0; min-height: 245px !important; aspect-ratio: 3 / 4 !important; }
+  .project-card[data-orientation="horizontal"] { aspect-ratio: 16 / 10 !important; min-height: 0 !important; }
+  .project-placeholder-mark { display: none !important; }
+  .project-overlay.is-visible { padding: 11px !important; min-height: 58% !important; }
+  .project-title-sm { font-size: clamp(11px, 3.1vw, 14px) !important; line-height: 1.25 !important; }
+  .project-client-sm { font-size: 10px !important; }
+  .project-meta-label { font-size: 8px !important; }
+  .project-format { font-size: 8px !important; top: 8px !important; right: 8px !important; }
+  .project-tools-row { flex-wrap: wrap; }
+  .horizontal-list { display: grid !important; grid-template-columns: minmax(0,1fr) !important; gap: 14px !important; width: 100%; }
+  .horizontal-list .project-card { width: 100% !important; min-width: 0 !important; aspect-ratio: 16 / 9 !important; min-height: 0 !important; }
+  .horizontal-list .project-overlay.is-visible { min-height: 65% !important; }
+  .modal-overlay {
+    z-index: 2500 !important; align-items: center !important; justify-content: center !important;
+    padding: max(12px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom)) !important;
+    overflow-y: auto !important;
+  }
+  .modal-content {
+    width: 100% !important; max-width: 560px !important; max-height: calc(100dvh - 24px) !important;
+    overflow-y: auto !important; border-radius: 16px !important;
+    transform: none !important; margin: auto;
+  }
+  .modal-titlebar {
+    position: sticky !important; top: 0; z-index: 5;
+    min-height: 52px; padding: 9px 12px !important;
+    background: #39265b !important;
+  }
+  .modal-close {
+    display: inline-flex !important; min-height: 38px; padding: 8px 12px !important;
+    border-radius: 999px; background: rgba(255,255,255,.14) !important;
+    color: #fff !important; font-size: 12px !important;
+  }
+  .modal-video-wrap { width: 100%; aspect-ratio: 16 / 9 !important; max-height: 54dvh; }
+  .modal-video-wrap[data-orientation="vertical"] {
+    aspect-ratio: 9 / 16 !important; width: auto !important;
+    height: min(58dvh, 560px) !important; max-height: 58dvh !important;
+  }
+  .modal-info { padding: 16px !important; }
+  .modal-info h3 { font-size: 17px !important; }
+  .video-play-hint { font-size: 12px; }
+}
+
+@media (max-width: 380px) {
+  .nav-logo .name { font-size: 14px !important; }
+  .language-switch { gap: 4px !important; margin-right: 5px !important; }
+  .language-option { padding: 6px 7px !important; }
+  .work-grid { gap: 9px !important; }
+  .project-card { min-height: 220px !important; }
+}
+
 </style>
   <link rel="icon" type="image/png" sizes="512x512" href="favicon.png?v=2">
   <link rel="shortcut icon" href="favicon.ico?v=2">
@@ -2332,7 +2449,7 @@ const projects = [
   {
     "id": "work-38",
     "title": "Terror special",
-    "client": "Magenta TV",
+    "client": "Multimedios Ciudad",
     "category": "streaming",
     "description": "Clip de streaming sobre el terror y sus distintas expresiones.",
     "role": "Video Editing",
@@ -2823,15 +2940,18 @@ window.addEventListener("scroll", () => {
   lastScroll = current;
 }, { passive: true });
 
-navToggle.addEventListener("click", () => {
-  const isOpen = navLinks.classList.toggle("open");
-  navToggle.classList.toggle("open", isOpen);
-  navToggle.setAttribute("aria-expanded", isOpen);
-});
-navLinks.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
-  navLinks.classList.remove("open");
-  navToggle.classList.remove("open");
-}));
+function setMobileMenu(open) {
+  navLinks.classList.toggle("open", open);
+  navToggle.classList.toggle("open", open);
+  navToggle.setAttribute("aria-expanded", String(open));
+  navToggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+  document.body.classList.toggle("mobile-menu-open", open && window.matchMedia("(max-width: 860px)").matches);
+}
+navToggle.addEventListener("click", () => setMobileMenu(!navLinks.classList.contains("open")));
+navLinks.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMobileMenu(false)));
+window.addEventListener("resize", () => { if (!window.matchMedia("(max-width: 860px)").matches) setMobileMenu(false); }, { passive: true });
+window.addEventListener("scroll", () => { if (navLinks.classList.contains("open")) setMobileMenu(false); }, { passive: true });
+document.addEventListener("keydown", e => { if (e.key === "Escape") setMobileMenu(false); });
 
 /* ============================================================
    SCROLL REVEAL (IntersectionObserver)
